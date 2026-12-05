@@ -1,0 +1,251 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>NexLoot</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#f7f7f9;color:#202027;
+ font-family:Arial,sans-serif;padding:20px 17px 100px;
+}
+header{
+ display:flex;justify-content:space-between;
+ align-items:center;margin-bottom:25px;
+}
+.logo{font-size:29px;font-weight:850;letter-spacing:-1.5px}
+.logo span{color:#ed4050}
+.avatar{
+ width:43px;height:43px;border-radius:50%;
+ background:#ffe5e8;color:#e83f50;
+ display:grid;place-items:center;font-size:21px;
+}
+.page{display:none}
+.page.active{display:block}
+h2{font-size:22px;letter-spacing:-.7px;margin:27px 0 15px}
+.muted{color:#888;font-size:13px}
+.balance{
+ background:linear-gradient(125deg,#ed4050,#ff6975);
+ color:white;padding:23px;border-radius:23px;
+ box-shadow:0 10px 25px #ed405026;
+}
+.balance small{opacity:.85;font-size:12px}
+.amount{font-size:34px;font-weight:800;margin:10px 0}
+.balance-row{display:flex;justify-content:space-between;align-items:center}
+.white-button{
+ background:white;color:#e83f50;border:0;
+ border-radius:14px;padding:12px 17px;font-weight:700;
+}
+.hero{
+ background:white;border-radius:25px;padding:19px;
+ margin-top:17px;text-align:center;
+ box-shadow:0 5px 25px #17172508;
+}
+.hero-title{font-size:21px;font-weight:800}
+.hero p{font-size:13px;color:#888;line-height:1.5}
+.case-art{
+ height:175px;position:relative;
+ display:flex;align-items:center;justify-content:center;
+ margin:7px 0;
+}
+.chest{
+ position:relative;width:145px;height:88px;
+ background:linear-gradient(145deg,#fa5362,#d92740);
+ border-radius:13px 13px 20px 20px;
+ box-shadow:0 14px 20px #e83f5033;
+ margin-top:42px;
+}
+.chest:before{
+ content:"";position:absolute;width:145px;height:45px;
+ left:0;top:-29px;
+ background:linear-gradient(145deg,#ff8490,#e63b50);
+ border-radius:50% 50% 8px 8px;
+ transform:rotate(-8deg);
+ transform-origin:left bottom;
+}
+.chest:after{
+ content:"";position:absolute;width:17px;height:34px;
+ background:#ffd978;border-radius:5px;
+ top:15px;left:64px;
+}
+.gift{
+ position:absolute;font-size:35px;
+ filter:drop-shadow(0 5px 5px #00000018);
+}
+.g1{top:5px;left:20%}
+.g2{top:0;right:20%}
+.g3{top:38px;left:39%}
+.g4{top:53px;right:12%}
+.g5{top:55px;left:12%}
+.primary{
+ background:#ed4050;color:white;border:0;
+ width:100%;padding:16px;border-radius:16px;
+ font-size:15px;font-weight:750;
+ box-shadow:0 7px 17px #ed40502b;
+}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{
+ background:white;border-radius:20px;padding:17px 13px;
+ min-height:125px;box-shadow:0 4px 18px #17172508;
+ cursor:pointer;
+}
+.card-icon{font-size:30px;margin-bottom:13px}
+.card strong{font-size:15px;display:block}
+.card small{display:block;color:#999;font-size:11px;margin-top:6px}
+.section-head{
+ display:flex;justify-content:space-between;align-items:center;
+}
+.section-head h2{margin-bottom:14px}
+.tag{background:#fff0f1;color:#e83f50;padding:7px 10px;border-radius:20px;font-size:10px;font-weight:700}
+.info{
+ background:white;border-radius:18px;padding:17px;
+ color:#777;font-size:13px;line-height:1.6;margin-top:14px;
+}
+.profile-card{
+ background:white;padding:20px;border-radius:21px;
+ display:flex;align-items:center;gap:14px;
+}
+.profile-avatar{
+ width:55px;height:55px;border-radius:18px;
+ background:#ffe6e9;display:grid;place-items:center;font-size:26px;
+}
+nav{
+ position:fixed;bottom:0;left:0;right:0;
+ background:#ffffffed;backdrop-filter:blur(15px);
+ border-top:1px solid #eee;
+ display:flex;justify-content:space-around;
+ padding:11px 3px calc(11px + env(safe-area-inset-bottom));
+}
+nav button{
+ border:0;background:none;color:#92929b;
+ font-size:10px;display:flex;flex-direction:column;
+ align-items:center;gap:5px;padding:5px;
+}
+nav button span{font-size:21px}
+nav button.active{color:#ed4050;font-weight:750}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">Nex<span>Loot</span></div>
+ <div class="avatar">👤</div>
+</header>
+
+<section id="home" class="page active">
+ <div class="balance">
+  <small>МОЙ БАЛАНС</small>
+  <div class="balance-row">
+   <div class="amount">0 NL</div>
+   <button class="white-button" onclick="showPage('profile')">Профиль ↗</button>
+  </div>
+  <small>Добро пожаловать в NexLoot!</small>
+ </div>
+
+ <div class="hero">
+  <div class="hero-title">Открывай. Собирай. Получай.</div>
+  <p>Коллекционные подарки и интересные открытия ждут тебя</p>
+  <div class="case-art">
+   <div class="gift g1">🌹</div>
+   <div class="gift g2">🧸</div>
+   <div class="gift g3">💎</div>
+   <div class="gift g4">🚀</div>
+   <div class="gift g5">🎁</div>
+   <div class="chest"></div>
+  </div>
+  <button class="primary" onclick="showPage('cases')">СМОТРЕТЬ КЕЙСЫ</button>
+ </div>
+
+ <div class="section-head">
+  <h2>Разделы</h2><span class="tag">NEXLOOT</span>
+ </div>
+ <div class="grid">
+  <div class="card" onclick="showPage('cases')">
+   <div class="card-icon">🎁</div>
+   <strong>Кейсы</strong><small>Коллекционные подарки</small>
+  </div>
+  <div class="card" onclick="showPage('games')">
+   <div class="card-icon">🎮</div>
+   <strong>Игры</strong><small>Развлечения и испытания</small>
+  </div>
+  <div class="card" onclick="showPage('tasks')">
+   <div class="card-icon">✨</div>
+   <strong>Задания</strong><small>Выполняй и получай бонусы</small>
+  </div>
+  <div class="card" onclick="showPage('friends')">
+   <div class="card-icon">👥</div>
+   <strong>Друзья</strong><small>Приглашай участников</small>
+  </div>
+ </div>
+</section>
+
+<section id="cases" class="page">
+ <h2>Коллекция кейсов 🎁</h2>
+ <p class="muted">Выбери свою коллекцию</p>
+ <div class="grid">
+  <div class="card"><div class="card-icon">🌹</div><strong>Rose Case</strong><small>Коллекция подарков</small></div>
+  <div class="card"><div class="card-icon">💎</div><strong>Diamond Case</strong><small>Редкие коллекции</small></div>
+  <div class="card"><div class="card-icon">🧸</div><strong>Bear Case</strong><small>Особые подарки</small></div>
+  <div class="card"><div class="card-icon">🚀</div><strong>Space Case</strong><small>Космическая серия</small></div>
+ </div>
+ <div class="info">Изображения подарков пока демонстрационные. Настоящие изображения Telegram Collectible Gifts добавим отдельными файлами. Условия и вероятности получения призов будут опубликованы до запуска кейсов.</div>
+</section>
+
+<section id="games" class="page">
+ <h2>Мини-игры 🎮</h2>
+ <div class="grid">
+  <div class="card"><div class="card-icon">📦</div><strong>Коробки</strong><small>Скоро</small></div>
+  <div class="card"><div class="card-icon">✈️</div><strong>Полёт</strong><small>Скоро</small></div>
+ </div>
+</section>
+
+<section id="tasks" class="page">
+ <h2>Задания ✨</h2>
+ <div class="info">Здесь будут задания, бонусы и история выполнения.</div>
+</section>
+
+<section id="friends" class="page">
+ <h2>Друзья 👥</h2>
+ <div class="balance">
+  <small>ПРИГЛАШЕНО ДРУЗЕЙ</small>
+  <div class="amount">0</div>
+  <small>Реферальная программа скоро появится</small>
+ </div>
+</section>
+
+<section id="profile" class="page">
+ <h2>Мой профиль</h2>
+ <div class="profile-card">
+  <div class="profile-avatar">👤</div>
+  <div><strong>Участник NexLoot</strong><div class="muted">Новый пользователь</div></div>
+ </div>
+ <h2>Баланс</h2>
+ <div class="balance">
+  <small>ДОСТУПНО</small>
+  <div class="amount">0 NL</div>
+  <small>Демонстрационный баланс</small>
+ </div>
+</section>
+
+<nav>
+ <button class="active" onclick="showPage('home',this)"><span>⌂</span>Главная</button>
+ <button onclick="showPage('cases',this)"><span>🎁</span>Кейсы</button>
+ <button onclick="showPage('games',this)"><span>🎮</span>Игры</button>
+ <button onclick="showPage('friends',this)"><span>♧</span>Друзья</button>
+ <button onclick="showPage('profile',this)"><span>👤</span>Профиль</button>
+</nav>
+
+<script>
+function showPage(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ if(btn)btn.classList.add('active');
+ else document.querySelector('nav button').classList.add('active');
+}
+</script>
+</body>
+</html>
