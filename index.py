@@ -2,18 +2,8 @@
 import os
 import logging
 
-from telegram import (
-    Update,
-    InlineKeyboardButton,
-    InlineKeyboardMarkup,
-    WebAppInfo,
-)
-from telegram.ext import (
-    Application,
-    CommandHandler,
-    CallbackQueryHandler,
-    ContextTypes,
-)
+from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
+from telegram.ext import Application, CommandHandler, CallbackQueryHandler, ContextTypes
 
 from database import init_db, add_user, get_user
 
@@ -33,10 +23,7 @@ WELCOME = """
 
 def main_menu():
     keyboard = [
-        [InlineKeyboardButton(
-            "🚀 Открыть NexLoot",
-            web_app=WebAppInfo(url=WEB_APP_URL)
-        )],
+        [InlineKeyboardButton("🚀 Открыть NexLoot", web_app=WebAppInfo(url=WEB_APP_URL))],
         [
             InlineKeyboardButton("👤 Профиль", callback_data="profile"),
             InlineKeyboardButton("📊 Статистика", callback_data="stats"),
@@ -49,10 +36,7 @@ def main_menu():
             InlineKeyboardButton("📋 Задания", callback_data="tasks"),
             InlineKeyboardButton("🎉 Бонусы", callback_data="bonuses"),
         ],
-        [InlineKeyboardButton(
-            "👥 Пригласить друзей",
-            callback_data="referrals"
-        )],
+        [InlineKeyboardButton("👥 Пригласить друзей", callback_data="referrals")],
     ]
     return InlineKeyboardMarkup(keyboard)
 
@@ -60,7 +44,8 @@ def main_menu():
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user = update.effective_user
 
-    add_user(user.id, user.username, user.first_name)
+    if user:
+        add_user(user.id, user.username, user.first_name)
 
     await update.message.reply_text(
         WELCOME,
@@ -68,15 +53,11 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     )
 
 
-async def menu_callback(
-    update: Update,
-    context: ContextTypes.DEFAULT_TYPE
-):
+async def menu_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
 
     user = query.from_user
-
     add_user(user.id, user.username, user.first_name)
 
     if query.data == "home":
@@ -97,7 +78,7 @@ async def menu_callback(
             first_name = user.first_name
             balance = 0
 
-        username_text = f"@{username}" if username else "Не указан"
+        username_text = "@" + username if username else "Не указан"
 
         text = (
             "👤 ПРОФИЛЬ\n\n"
@@ -110,43 +91,23 @@ async def menu_callback(
 
     else:
         pages = {
-            "stats": (
-                "📊 СТАТИСТИКА\n\n"
-                "Игр сыграно: 0\n"
-                "Выигрышей: 0"
-            ),
-            "cases": (
-                "🎁 КЕЙСЫ\n\n"
-                "Скоро здесь появятся наши коллекции!"
-            ),
-            "games": (
-                "🎮 ИГРЫ\n\n"
-                "Скоро здесь появятся игровые режимы!"
-            ),
-            "tasks": (
-                "📋 ЗАДАНИЯ\n\n"
-                "Здесь будут задания и награды."
-            ),
-            "bonuses": (
-                "🎉 БОНУСЫ\n\n"
-                "Следи за новыми бонусами NexLoot!"
-            ),
-            "referrals": (
-                "👥 РЕФЕРАЛЬНАЯ ПРОГРАММА\n\n"
-                "Скоро здесь появится твоя ссылка приглашения."
-            ),
+            "stats": "📊 СТАТИСТИКА\n\nИгр сыграно: 0\nВыигрышей: 0",
+            "cases": "🎁 КЕЙСЫ\n\nСкоро здесь появятся наши коллекции!",
+            "games": "🎮 ИГРЫ\n\nСкоро здесь появятся игровые режимы!",
+            "tasks": "📋 ЗАДАНИЯ\n\nЗдесь будут задания и награды.",
+            "bonuses": "🎉 БОНУСЫ\n\nСледи за новыми бонусами NexLoot!",
+            "referrals": "👥 РЕФЕРАЛЬНАЯ ПРОГРАММА\n\nСкоро здесь появится твоя ссылка приглашения.",
         }
 
         text = pages.get(query.data, WELCOME)
 
+    keyboard = [
+        [InlineKeyboardButton("⬅️ Главное меню", callback_data="home")]
+    ]
+
     await query.edit_message_text(
         text,
-        reply_markup=InlineKeyboardMarkup([
-            [InlineKeyboardButton(
-                "⬅️ Главное меню",
-                callback_data="home"
-            )]
-        ])
+        reply_markup=InlineKeyboardMarkup(keyboard)
     )
 
 
@@ -164,7 +125,6 @@ def main():
     app.add_handler(CallbackQueryHandler(menu_callback))
 
     logger.info("NexLoot запущен!")
-
     app.run_polling()
 
 
