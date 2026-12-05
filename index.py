@@ -33,12 +33,10 @@ WELCOME = """
 
 def main_menu():
     keyboard = [
-        [
-            InlineKeyboardButton(
-                "🚀 Открыть NexLoot",
-                web_app=WebAppInfo(url=WEB_APP_URL)
-            )
-        ],
+        [InlineKeyboardButton(
+            "🚀 Открыть NexLoot",
+            web_app=WebAppInfo(url=WEB_APP_URL)
+        )],
         [
             InlineKeyboardButton("👤 Профиль", callback_data="profile"),
             InlineKeyboardButton("📊 Статистика", callback_data="stats"),
@@ -51,12 +49,10 @@ def main_menu():
             InlineKeyboardButton("📋 Задания", callback_data="tasks"),
             InlineKeyboardButton("🎉 Бонусы", callback_data="bonuses"),
         ],
-        [
-            InlineKeyboardButton(
-                "👥 Пригласить друзей",
-                callback_data="referrals"
-            ),
-        ],
+        [InlineKeyboardButton(
+            "👥 Пригласить друзей",
+            callback_data="referrals"
+        )],
     ]
     return InlineKeyboardMarkup(keyboard)
 
@@ -64,12 +60,7 @@ def main_menu():
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user = update.effective_user
 
-    if user:
-        add_user(
-            user.id,
-            user.username,
-            user.first_name
-        )
+    add_user(user.id, user.username, user.first_name)
 
     await update.message.reply_text(
         WELCOME,
@@ -86,12 +77,7 @@ async def menu_callback(
 
     user = query.from_user
 
-    if user:
-        add_user(
-            user.id,
-            user.username,
-            user.first_name
-        )
+    add_user(user.id, user.username, user.first_name)
 
     if query.data == "home":
         await query.edit_message_text(
@@ -111,17 +97,15 @@ async def menu_callback(
             first_name = user.first_name
             balance = 0
 
-        username_text = (
-            f"@{username}" if username else "Не указан"
-        )
+        username_text = f"@{username}" if username else "Не указан"
 
         text = (
             "👤 ПРОФИЛЬ\n\n"
             f"Имя: {first_name or 'Пользователь'}\n"
             f"Username: {username_text}\n"
             f"Telegram ID: {telegram_id}\n"
-            f"Баланс: {balance} NL\n\n"
-            "Добро пожаловать в NexLoot!"
+            f"Баланс: {balance} NL\n"
+            "Уровень: Новичок"
         )
 
     else:
@@ -158,12 +142,10 @@ async def menu_callback(
     await query.edit_message_text(
         text,
         reply_markup=InlineKeyboardMarkup([
-            [
-                InlineKeyboardButton(
-                    "⬅️ Главное меню",
-                    callback_data="home"
-                )
-            ]
+            [InlineKeyboardButton(
+                "⬅️ Главное меню",
+                callback_data="home"
+            )]
         ])
     )
 
@@ -172,9 +154,7 @@ def main():
     token = os.getenv("BOT_TOKEN")
 
     if not token:
-        raise RuntimeError(
-            "Не задан BOT_TOKEN в настройках сервера"
-        )
+        raise RuntimeError("Не задан BOT_TOKEN")
 
     init_db()
 
@@ -184,8 +164,10 @@ def main():
     app.add_handler(CallbackQueryHandler(menu_callback))
 
     logger.info("NexLoot запущен!")
+
     app.run_polling()
 
 
 if __name__ == "__main__":
     main()
+    
