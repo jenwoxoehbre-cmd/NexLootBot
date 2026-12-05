@@ -15,6 +15,8 @@ from telegram.ext import (
     ContextTypes,
 )
 
+from database import init_db, add_user, get_user
+
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
@@ -50,13 +52,25 @@ def main_menu():
             InlineKeyboardButton("🎉 Бонусы", callback_data="bonuses"),
         ],
         [
-            InlineKeyboardButton("👥 Пригласить друзей", callback_data="referrals"),
+            InlineKeyboardButton(
+                "👥 Пригласить друзей",
+                callback_data="referrals"
+            ),
         ],
     ]
     return InlineKeyboardMarkup(keyboard)
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    user = update.effective_user
+
+    if user:
+        add_user(
+            user.id,
+            user.username,
+            user.first_name
+        )
+
     await update.message.reply_text(
         WELCOME,
         reply_markup=main_menu()
@@ -70,15 +84,14 @@ async def menu_callback(
     query = update.callback_query
     await query.answer()
 
-    pages = {
-        "profile": "👤 ПРОФИЛЬ\n\nБаланс: 0 ⭐\nУровень: Новичок",
-        "stats": "📊 СТАТИСТИКА\n\nИгр сыграно: 0\nВыигрышей: 0",
-        "cases": "🎁 КЕЙСЫ\n\nСкоро здесь появятся наши коллекции!",
-        "games": "🎮 ИГРЫ\n\nСкоро здесь появятся игровые режимы!",
-        "tasks": "📋 ЗАДАНИЯ\n\nЗдесь будут задания и награды.",
-        "bonuses": "🎉 БОНУСЫ\n\nСледи за новыми бонусами NexLoot!",
-        "referrals": "👥 РЕФЕРАЛЬНАЯ ПРОГРАММА\n\nСкоро здесь появится твоя ссылка приглашения.",
-    }
+    user = query.from_user
+
+    if user:
+        add_user(
+            user.id,
+            user.username,
+            user.first_name
+        )
 
     if query.data == "home":
         await query.edit_message_text(
@@ -87,12 +100,70 @@ async def menu_callback(
         )
         return
 
-    text = pages.get(query.data, WELCOME)
+    if query.data == "profile":
+        user_data = get_user(user.id)
+
+        if user_data:
+            telegram_id, username, first_name, balance = user_data
+        else:
+            telegram_id = user.id
+            username = user.username
+            first_name = user.first_name
+            balance = 0
+
+        username_text = (
+            f"@{username}" if username else "Не указан"
+        )
+
+        text = (
+            "👤 ПРОФИЛЬ\n\n"
+            f"Имя: {first_name or 'Пользователь'}\n"
+            f"Username: {username_text}\n"
+            f"Telegram ID: {telegram_id}\n"
+            f"Баланс: {balance} NL\n\n"
+            "Добро пожаловать в NexLoot!"
+        )
+
+    else:
+        pages = {
+            "stats": (
+                "📊 СТАТИСТИКА\n\n"
+                "Игр сыграно: 0\n"
+                "Выигрышей: 0"
+            ),
+            "cases": (
+                "🎁 КЕЙСЫ\n\n"
+                "Скоро здесь появятся наши коллекции!"
+            ),
+            "games": (
+                "🎮 ИГРЫ\n\n"
+                "Скоро здесь появятся игровые режимы!"
+            ),
+            "tasks": (
+                "📋 ЗАДАНИЯ\n\n"
+                "Здесь будут задания и награды."
+            ),
+            "bonuses": (
+                "🎉 БОНУСЫ\n\n"
+                "Следи за новыми бонусами NexLoot!"
+            ),
+            "referrals": (
+                "👥 РЕФЕРАЛЬНАЯ ПРОГРАММА\n\n"
+                "Скоро здесь появится твоя ссылка приглашения."
+            ),
+        }
+
+        text = pages.get(query.data, WELCOME)
 
     await query.edit_message_text(
         text,
         reply_markup=InlineKeyboardMarkup([
-            [InlineKeyboardButton("⬅️ Главное меню", callback_data="home")]
+            [
+                InlineKeyboardButton(
+                    "⬅️ Главное меню",
+                    callback_data="home"
+                )
+            ]
         ])
     )
 
@@ -101,7 +172,11 @@ def main():
     token = os.getenv("BOT_TOKEN")
 
     if not token:
-        raise RuntimeError("Не задан BOT_TOKEN в настройках сервера")
+        raise RuntimeError(
+            "Не задан BOT_TOKEN в настройках сервера"
+        )
+
+    init_db()
 
     app = Application.builder().token(token).build()
 
@@ -112,6 +187,5 @@ def main():
     app.run_polling()
 
 
-if __name__ 
-== "__main__":
+if __name__ == "__main__":
     main()
