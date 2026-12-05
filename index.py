@@ -6,6 +6,7 @@ from telegram import (
     Update,
     InlineKeyboardButton,
     InlineKeyboardMarkup,
+    WebAppInfo,
 )
 from telegram.ext import (
     Application,
@@ -17,6 +18,8 @@ from telegram.ext import (
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+WEB_APP_URL = "https://jenwoxoehbre-cmd.github.io/NexLootBot/"
+
 WELCOME = """
 🚀 Добро пожаловать в NexLoot!
 
@@ -25,8 +28,15 @@ WELCOME = """
 Выбирай, куда отправимся!
 """
 
+
 def main_menu():
     keyboard = [
+        [
+            InlineKeyboardButton(
+                "🚀 Открыть NexLoot",
+                web_app=WebAppInfo(url=WEB_APP_URL)
+            )
+        ],
         [
             InlineKeyboardButton("👤 Профиль", callback_data="profile"),
             InlineKeyboardButton("📊 Статистика", callback_data="stats"),
@@ -61,14 +71,21 @@ async def menu_callback(
     await query.answer()
 
     pages = {
-        "profile": "👤 ТВОЙ ПРОФИЛЬ\n\nБаланс: 0 ⭐\nУровень: Новичок",
-        "stats": "📊 ТВОЯ СТАТИСТИКА\n\nИгр сыграно: 0\nВыигрышей: 0",
-        "cases": "🎁 МАГАЗИН КЕЙСОВ\n\nСкоро здесь появятся наши коллекции!",
-        "games": "🎮 МИНИ-ИГРЫ\n\nСкоро здесь появятся игровые режимы!",
+        "profile": "👤 ПРОФИЛЬ\n\nБаланс: 0 ⭐\nУровень: Новичок",
+        "stats": "📊 СТАТИСТИКА\n\nИгр сыграно: 0\nВыигрышей: 0",
+        "cases": "🎁 КЕЙСЫ\n\nСкоро здесь появятся наши коллекции!",
+        "games": "🎮 ИГРЫ\n\nСкоро здесь появятся игровые режимы!",
         "tasks": "📋 ЗАДАНИЯ\n\nЗдесь будут задания и награды.",
         "bonuses": "🎉 БОНУСЫ\n\nСледи за новыми бонусами NexLoot!",
         "referrals": "👥 РЕФЕРАЛЬНАЯ ПРОГРАММА\n\nСкоро здесь появится твоя ссылка приглашения.",
     }
+
+    if query.data == "home":
+        await query.edit_message_text(
+            WELCOME,
+            reply_markup=main_menu()
+        )
+        return
 
     text = pages.get(query.data, WELCOME)
 
@@ -78,12 +95,6 @@ async def menu_callback(
             [InlineKeyboardButton("⬅️ Главное меню", callback_data="home")]
         ])
     )
-
-    if query.data == "home":
-        await query.edit_message_text(
-            WELCOME,
-            reply_markup=main_menu()
-        )
 
 
 def main():
@@ -101,6 +112,6 @@ def main():
     app.run_polling()
 
 
-if __name__ == "__main__":
-"__main__":
+if __name__ 
+== "__main__":
     main()
