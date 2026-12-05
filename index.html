@@ -3,14 +3,17 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>NexLoot</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
 <style>
 *{box-sizing:border-box}
 body{
  margin:0;background:#f7f7f9;color:#202027;
- font-family:Arial,sans-serif;padding:20px 17px 100px;
+ font-family:Arial,sans-serif;padding:20px 17px 110px;
 }
 header{
  display:flex;justify-content:space-between;
@@ -22,7 +25,9 @@ header{
  width:43px;height:43px;border-radius:50%;
  background:#ffe5e8;color:#e83f50;
  display:grid;place-items:center;font-size:21px;
+ overflow:hidden;
 }
+.avatar img{width:100%;height:100%;object-fit:cover}
 .page{display:none}
 .page.active{display:block}
 h2{font-size:22px;letter-spacing:-.7px;margin:27px 0 15px}
@@ -111,7 +116,9 @@ h2{font-size:22px;letter-spacing:-.7px;margin:27px 0 15px}
 .profile-avatar{
  width:55px;height:55px;border-radius:18px;
  background:#ffe6e9;display:grid;place-items:center;font-size:26px;
+ overflow:hidden;flex-shrink:0;
 }
+.profile-avatar img{width:100%;height:100%;object-fit:cover}
 nav{
  position:fixed;bottom:0;left:0;right:0;
  background:#ffffffed;backdrop-filter:blur(15px);
@@ -126,13 +133,15 @@ nav button{
 }
 nav button span{font-size:21px}
 nav button.active{color:#ed4050;font-weight:750}
+button{cursor:pointer}
 </style>
 </head>
+
 <body>
 
 <header>
  <div class="logo">Nex<span>Loot</span></div>
- <div class="avatar">👤</div>
+ <div class="avatar" id="headerAvatar">👤</div>
 </header>
 
 <section id="home" class="page active">
@@ -219,8 +228,12 @@ nav button.active{color:#ed4050;font-weight:750}
 <section id="profile" class="page">
  <h2>Мой профиль</h2>
  <div class="profile-card">
-  <div class="profile-avatar">👤</div>
-  <div><strong>Участник NexLoot</strong><div class="muted">Новый пользователь</div></div>
+  <div class="profile-avatar" id="profileAvatar">👤</div>
+  <div>
+   <strong id="profileName">Участник NexLoot</strong>
+   <div class="muted" id="profileUsername">Новый пользователь</div>
+   <div class="muted" id="profileId"></div>
+  </div>
  </div>
  <h2>Баланс</h2>
  <div class="balance">
@@ -231,34 +244,85 @@ nav button.active{color:#ed4050;font-weight:750}
 </section>
 
 <nav>
- <button class="active" onclick="showPage('home',this)"><span>⌂</span>Главная</button>
- <button onclick="showPage('cases',this)"><span>🎁</span>Кейсы</button>
- <button onclick="showPage('games',this)"><span>🎮</span>Игры</button>
- <button onclick="showPage('friends',this)"><span>♧</span>Друзья</button>
- <button onclick="showPage('profile',this)"><span>👤</span>Профиль</button>
+ <button class="active" data-page="home" onclick="showPage('home',this)"><span>⌂</span>Главная</button>
+ <button data-page="cases" onclick="showPage('cases',this)"><span>🎁</span>Кейсы</button>
+ <button data-page="games" onclick="showPage('games',this)"><span>🎮</span>Игры</button>
+ <button data-page="friends" onclick="showPage('friends',this)"><span>♧</span>Друзья</button>
+ <button data-page="profile" onclick="showPage('profile',this)"><span>👤</span>Профиль</button>
 </nav>
 
 <script>
-function showPage(id,btn){
- document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
- document.getElementById(id).classList.add('active');
- document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
- if(btn)btn.classList.add('active');
- else document.querySelector('nav button').classList.add('active');
+function showPage(id, btn) {
+ const pages = document.querySelectorAll('.page');
+
+ pages.forEach(function(page) {
+  page.classList.remove('active');
+ });
+
+ const selectedPage = document.getElementById(id);
+
+ if (selectedPage) {
+  selectedPage.classList.add('active');
+ }
+
+ document.querySelectorAll('nav button').forEach(function(button) {
+  button.classList.remove('active');
+ });
+
+ const activeButton = btn || document.querySelector('nav button[data-page="' + id + '"]');
+
+ if (activeButton) {
+  activeButton.classList.add('active');
+ }
+
+ window.scrollTo(0, 0);
 }
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
 
-<script>
-const tg = window.Telegram.WebApp;
+(function initTelegram() {
+ const tg = window.Telegram && window.Telegram.WebApp;
 
-tg.ready();
-tg.expand();
+ if (!tg) return;
 
-const user = tg.initDataUnsafe?.user;
+ tg.ready();
+ tg.expand();
 
-if (user) {
-    console.log("NexLoot user:", user);
-}
+ const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
+
+ if (!user) return;
+
+ const fullName = [user.first_name, user.last_name]
+  .filter(Boolean)
+  .join(' ');
+
+ document.getElementById('profileName').textContent =
+  fullName || 'Участник NexLoot';
+
+ document.getElementById('profileUsername').textContent =
+  user.username ? '@' + user.username : 'Пользователь Telegram';
+
+ document.getElementById('profileId').textContent =
+  'ID: ' + user.id;
+
+ if (user.photo_url) {
+  const headerAvatar = document.getElementById('headerAvatar');
+  const profileAvatar = document.getElementById('profileAvatar');
+
+  headerAvatar.innerHTML = '';
+  profileAvatar.innerHTML = '';
+
+  const headerImage = document.createElement('img');
+  headerImage.src = user.photo_url;
+  headerImage.alt = 'Аватар';
+
+  const profileImage = document.createElement('img');
+  profileImage.src = user.photo_url;
+  profileImage.alt = 'Аватар';
+
+  headerAvatar.appendChild(headerImage);
+  profileAvatar.appendChild(profileImage);
+ }
+})();
 </script>
+
 </body>
 </html>
