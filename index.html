@@ -246,6 +246,19 @@ function showPage(id,btn){
  if(btn)btn.classList.add('active');
  else document.querySelector('nav button').classList.add('active');
 }
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<script>
+const tg = window.Telegram.WebApp;
+
+tg.ready();
+tg.expand();
+
+const user = tg.initDataUnsafe?.user;
+
+if (user) {
+    console.log("NexLoot user:", user);
+}
 </script>
 </body>
 </html>
